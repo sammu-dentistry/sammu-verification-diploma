@@ -213,6 +213,9 @@ for(var k in Z)T[k].role=Z[k];
 var API="https://script.google.com/macros/s/AKfycbzwwnES_bCHC4GfSLn1uSPzuVE4TuDNTOoL-Uombo-BOcpmM8EV_QCPOZ4tXhD2yR-s/exec";
 var L="en",cur=null;
 function $(i){return document.getElementById(i)}
+var SP={"Dentistry":{en:"Dentistry",uz:"Stomatologiya",ru:"Стоматология",zh:"口腔医学",ko:"치의학",ja:"歯学",de:"Zahnmedizin",fr:"Médecine dentaire",ur:"ڈینٹسٹری",hi:"दंत चिकित्सा",tr:"Diş Hekimliği"},
+"General Medicine":{en:"General Medicine",uz:"Davolash ishi",ru:"Лечебное дело",zh:"临床医学",ko:"의학과",ja:"医学部",de:"Allgemeinmedizin",fr:"Médecine générale",ur:"جنرل میڈیسن",hi:"सामान्य चिकित्सा",tr:"Genel Tıp"}};
+function spec(v){var m=SP[v];return m?m[L]:v}
 function fd(y,mo,d){var t=T[L];return t.df.replace("{d}",d).replace("{M}",t.months[mo-1]||"").replace("{m}",mo).replace("{y}",y)}
 function fmt(iso){var p=iso.split("-");return fd(p[0],+p[1],+p[2])}
 function fmtNow(d){var t=new Date(d.getTime()+5*36e5),hh=("0"+t.getUTCHours()).slice(-2),mm=("0"+t.getUTCMinutes()).slice(-2);return fd(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate())+", "+hh+":"+mm+" (UTC+5)"}
@@ -222,10 +225,10 @@ function render(){
  document.documentElement.dir=L==="ur"?"rtl":"ltr";buildPop();
  $("err").textContent="";
  if(cur){
-  var r=[[t.name,cur.n],[t.fac,cur.f||t.facv],[t.deg,t.degv]];
+  var r=[[t.name,cur.n],[t.fac,spec(cur.f)||t.facv],[t.deg,t.degv]];
   if(cur.r)r.push([t.reg,cur.r]);
   r.push([t.date,fmt(cur.g)],[t.no,cur.id]);
-  if(cur.gpa!==null&&cur.gpa!==undefined)r.push([t.gpa,cur.gpa.toFixed(2)+" / 4.00"]);
+  if(cur.gpa)r.push([t.gpa,Number(cur.gpa).toFixed(2)+" / "+Number(cur.sc||4).toFixed(2)]);
   if(cur.h!==null&&cur.h!==undefined)r.push([t.cls,cur.h?t.hon:t.std]);
   r.push([t.vc,cur.code],[t.vd,fmtNow(cur.when)]);var h="";
   r.forEach(function(x){h+="<dt>"+x[0]+"</dt><dd>"+x[1]+"</dd>"});
@@ -242,7 +245,7 @@ function verify(){
   btn.disabled=false;
   if(!s||!s.ok){$("err").textContent=T[L].e2;return}
   $("err").textContent="";
-  cur={n:s.n,g:s.g,gpa:s.gpa,h:s.h,f:s.f,r:s.r,id:id,when:new Date(),code:"VRF-2026-"+Math.random().toString(36).slice(2,8).toUpperCase()};render();
+  cur={n:s.n,g:s.g,gpa:s.gpa,h:s.h,f:s.f,r:s.r,sc:s.sc,id:id,when:new Date(),code:"VRF-2026-"+Math.random().toString(36).slice(2,8).toUpperCase()};render();
   $("form").style.display="none";$("result").style.display="block";window.scrollTo(0,0);
  })
  .catch(function(){btn.disabled=false;$("err").textContent=T[L].e3});
